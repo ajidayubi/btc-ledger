@@ -67,6 +67,15 @@ class Ledger:
                 total += (qty * self.close[asset]) // SCALE
         return total
 
+    def purge_stale(self, t):
+        """Drop pending orders that can never fill any more: an order fills
+        at its asset's next candle, so once the clock has moved past that
+        step (decided_t + STEP_MS < t) it is dead. Without this, a dead
+        buy would reserve BTC in our books forever and shrink later buys."""
+        dead = [a for a, o in self.pending.items() if o[1] + STEP_MS < t]
+        for a in dead:
+            del self.pending[a]
+
     def settle(self, asset, t, open_price):
         """A pending order fills iff this line is the very next step, at its open."""
         order = self.pending.pop(asset, None)
@@ -130,6 +139,8 @@ class Bot:
         if self.last_t is None or t != self.last_t:
             self.step += 1
             self.last_t = t
+            book = self.ledger
+            book.purge_stale(t)
 
         book = self.ledger
         book.settle(asset, t, open_price)

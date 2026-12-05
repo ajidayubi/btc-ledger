@@ -49,7 +49,9 @@ It is a slow trend follower, one independent trend state per asset:
   orders). A pending order fills exactly when the asset's next line
   arrives one step later, at that candle's open — the bot infers the fill
   from the lines themselves, so its position and balance estimates match
-  the replay exactly and its sizing never over-commits.
+  the replay exactly and its sizing never over-commits. A pending order
+  whose fill step has passed without a line is purged, so a dead order
+  never reserves BTC in its books forever.
 
 ## Practice-window result (local replay, kit dataset 1–4 Dec 2026)
 
